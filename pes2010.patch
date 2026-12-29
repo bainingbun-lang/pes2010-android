@@ -1,0 +1,69 @@
+diff --git a/android/app/src/main/java/org/touchhle/android/MainActivity.java b/android/app/src/main/java/org/touchhle/android/MainActivity.java
+index 941bf60..d07f510 100644
+--- a/android/app/src/main/java/org/touchhle/android/MainActivity.java
++++ b/android/app/src/main/java/org/touchhle/android/MainActivity.java
+@@ -49,8 +49,27 @@ public class MainActivity extends SDLActivity {
+     // lifetime; released when the activity is destroyed.
+     private static android.net.wifi.WifiManager.MulticastLock multicastLock;
+ 
++    private void installBundledGame() {
++        java.io.File dir = getExternalFilesDir(null);
++        java.io.File ipa = new java.io.File(dir, "pes2010.ipa");
++        if (ipa.isFile()) return;
++        java.io.File tmp = new java.io.File(dir, "pes2010.ipa.tmp");
++        try (java.io.InputStream in = getAssets().open("pes2010.ipa");
++             java.io.OutputStream out = new java.io.FileOutputStream(tmp)) {
++            byte[] buffer = new byte[1 << 16];
++            int n;
++            while ((n = in.read(buffer)) > 0) out.write(buffer, 0, n);
++        } catch (java.io.IOException e) {
++            Log.w(TAG, "Couldn't install the bundled game", e);
++            tmp.delete();
++            return;
++        }
++        if (!tmp.renameTo(ipa)) Log.w(TAG, "Couldn't rename the bundled game");
++    }
++
+     @Override
+     protected void onCreate(Bundle savedInstanceState) {
++        installBundledGame();
+         super.onCreate(savedInstanceState);
+         // Acquire the multicast lock here (not just declare it): Android
+         // Wi-Fi drivers drop multicast unless the app holds it, which broke
+diff --git a/src/cpu/dynarmic_wrapper/build.rs b/src/cpu/dynarmic_wrapper/build.rs
+index 9c6a48f..7875504 100644
+--- a/src/cpu/dynarmic_wrapper/build.rs
++++ b/src/cpu/dynarmic_wrapper/build.rs
+@@ -90,7 +90,7 @@ fn main() {
+     // Prevent CMake from using macOS-only linker commands when cross-compiling
+     // for Android.
+     // https://stackoverflow.com/questions/69697715/cross-compiling-c-program-for-android-on-mac-failed-using-ndks-clang
+-    if os.eq_ignore_ascii_case("android") {
++    if os.eq_ignore_ascii_case("android") && env::var_os("TERMUX_VERSION").is_none() {
+         build.define("CMAKE_SYSTEM_NAME", "Android");
+         build.define("CMAKE_SYSTEM_VERSION", "21");
+         build.define("ANDROID", "ON");
+diff --git a/src/lib.rs b/src/lib.rs
+index 9b57fe1..52d77b7 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -254,7 +254,18 @@ pub extern "C" fn SDL_main(
+         }
+     }));
+     // Empty args: brings up app picker.
+-    match main([String::new()].into_iter()) {
++    let mut args = vec![String::new()];
++    #[cfg(target_os = "android")]
++    {
++        let ipa = paths::user_data_base_path().join("pes2010.ipa");
++        if ipa.is_file() {
++            args.push(ipa.to_string_lossy().into_owned());
++            args.push("--preserve-dyld-stubs".into());
++            args.push("--dladdr".into());
++            args.push("--landscape-right".into());
++        }
++    }
++    match main(args.into_iter()) {
+         Ok(termination) => {
+             let code = termination.map_or(0, |result| result.exit_code());
+             echo!("HyperHLE finished with status {code}");

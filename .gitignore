@@ -1,0 +1,17 @@
+*.ipa
+*.apk
+*.apk.idsig
+*.jks
+*.keystore
+*.p12
+*.pem
+*.key
+.env*
+credentials*
+*.log
+*.tmp
+*~
+*.swp
+out/
+libs/
+HyperHLE-Reborn/
