@@ -5,7 +5,7 @@ Parche sobre HyperHLE-Reborn para arrancar directamente tu copia de PES 2010 de 
 ## APK desde GitHub Actions
 
 1. Actions → **APK** → *Run workflow* (también se ejecuta al subir cambios a `main`).
-2. Descarga el artefacto `PES2010-sin-juego` e instálalo.
+2. Descarga `PES2010-sin-juego.apk` de la Release `apk` e instálalo.
 3. Abre la app y elige tu IPA en el selector; la app lo copia y arranca el juego. Solo lo pide la primera vez.
 
 Sin los secretos `KEYSTORE_B64` (keystore en base64, alias `pes`) y `KS_PASS`, cada ejecución firma con una clave nueva: hay que desinstalar la versión anterior antes de instalar.

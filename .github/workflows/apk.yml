@@ -5,7 +5,7 @@ on:
     branches: [main]
     paths-ignore: ['**.md']
 permissions:
-  contents: read
+  contents: write
 jobs:
   apk:
     runs-on: ubuntu-22.04
@@ -36,7 +36,11 @@ jobs:
           if [ -n "$KEYSTORE_B64" ]; then echo "$KEYSTORE_B64" | base64 -d > key.jks; else export KS_PASS=$(openssl rand -hex 16); fi
           export PATH="$ANDROID_HOME/build-tools/34.0.0:$PATH" ANDROID_JAR="$ANDROID_HOME/platforms/android-34/android.jar"
           bash build-apk.sh
-      - uses: actions/upload-artifact@v4
-        with:
-          name: PES2010-sin-juego
-          path: PES2010.apk
+      - name: Publicar en la Release "apk"
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mv PES2010.apk PES2010-sin-juego.apk
+          gh release view apk >/dev/null 2>&1 || gh release create apk --target "$GITHUB_SHA" --title "APK sin juego" --notes "Compilado por el runner. No incluye el juego."
+          gh release upload apk PES2010-sin-juego.apk --clobber
+          gh release edit apk --notes "Compilado desde $GITHUB_SHA. No incluye el juego."
