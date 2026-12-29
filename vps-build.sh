@@ -11,7 +11,7 @@ fi
 [ -d /usr/include/boost ] || { sudo apt-get update -qq && sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq libboost-dev; }
 NDK=~/pes2010/android-ndk-r25c
 T=$NDK/toolchains/llvm/prebuilt/linux-x86_64
-export ANDROID_NDK=$NDK ANDROID_NDK_HOME=$NDK CMAKE_POLICY_VERSION_MINIMUM=3.5
+export ANDROID_NDK=$NDK ANDROID_NDK_HOME=$NDK ANDROID_NDK_ROOT=$NDK ANDROID_NDK_LATEST_HOME=$NDK CMAKE_POLICY_VERSION_MINIMUM=3.5
 export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER=$T/bin/aarch64-linux-android24-clang
 export CC_aarch64_linux_android=$T/bin/aarch64-linux-android24-clang
 export CXX_aarch64_linux_android=$T/bin/aarch64-linux-android24-clang++
