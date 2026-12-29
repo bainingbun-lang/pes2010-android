@@ -6,7 +6,7 @@ Parche sobre HyperHLE-Reborn para arrancar directamente tu copia de PES 2010 de 
 
 1. Actions → **APK** → *Run workflow* (también se ejecuta al subir cambios a `main`).
 2. Descarga el artefacto `PES2010-sin-juego` e instálalo.
-3. Copia tu IPA a `Android/data/org.touchhle.android/files/pes2010.ipa` y abre la app.
+3. Abre la app y elige tu IPA en el selector; la app lo copia y arranca el juego. Solo lo pide la primera vez.
 
 Sin los secretos `KEYSTORE_B64` (keystore en base64, alias `pes`) y `KS_PASS`, cada ejecución firma con una clave nueva: hay que desinstalar la versión anterior antes de instalar.
 
@@ -30,13 +30,13 @@ ln -s ~/pes2010/HyperHLE-Reborn HyperHLE-Reborn
 KS_PASS=tu_contraseña ANDROID_JAR=/ruta/android.jar bash build-apk.sh /ruta/juego.ipa
 ```
 
-Con la ruta del IPA, el juego queda dentro del APK; sin ella, se copia al teléfono como arriba.
+Con la ruta del IPA, el juego queda dentro del APK; sin ella, la app lo pide al abrirse.
 
 ## Archivos
 
 | Archivo | Para qué |
 |---|---|
-| `pes2010.patch` | Arranque directo del IPA y ajuste para Termux |
+| `pes2010.patch` | Selector de IPA, arranque directo y ajuste para Termux |
 | `AndroidManifest.xml` | Manifiesto de la app |
 | `vps-build.sh` | Compila el núcleo en Linux x86_64 |
 | `build-core.sh` | Compila el núcleo en Termux |

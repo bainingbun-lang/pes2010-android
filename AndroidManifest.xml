@@ -6,13 +6,17 @@
     <application android:label="PES 2010" android:hardwareAccelerated="true" android:extractNativeLibs="true"
         android:debuggable="true" android:theme="@android:style/Theme.NoTitleBar.Fullscreen">
         <meta-data android:name="SDL_ENV.SDL_ACCELEROMETER_AS_JOYSTICK" android:value="0" />
-        <activity android:name="org.touchhle.android.MainActivity" android:exported="true"
-            android:launchMode="singleInstance" android:screenOrientation="sensorLandscape"
+        <activity android:name="org.touchhle.android.PickerActivity" android:exported="true"
+            android:screenOrientation="sensorLandscape"
             android:configChanges="orientation|keyboardHidden|screenSize|smallestScreenSize|screenLayout|keyboard|navigation|uiMode|locale|layoutDirection">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+        </activity>
+        <activity android:name="org.touchhle.android.MainActivity" android:exported="true"
+            android:launchMode="singleInstance" android:screenOrientation="sensorLandscape"
+            android:configChanges="orientation|keyboardHidden|screenSize|smallestScreenSize|screenLayout|keyboard|navigation|uiMode|locale|layoutDirection">
         </activity>
     </application>
 </manifest>

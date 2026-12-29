@@ -30,6 +30,123 @@ index 941bf60..d07f510 100644
          super.onCreate(savedInstanceState);
          // Acquire the multicast lock here (not just declare it): Android
          // Wi-Fi drivers drop multicast unless the app holds it, which broke
+diff --git a/android/app/src/main/java/org/touchhle/android/PickerActivity.java b/android/app/src/main/java/org/touchhle/android/PickerActivity.java
+new file mode 100644
+index 0000000..9b501e0
+--- /dev/null
++++ b/android/app/src/main/java/org/touchhle/android/PickerActivity.java
+@@ -0,0 +1,111 @@
++/*
++ * This Source Code Form is subject to the terms of the Mozilla Public
++ * License, v. 2.0. If a copy of the MPL was not distributed with this
++ * file, You can obtain one at https://mozilla.org/MPL/2.0/.
++ */
++package org.touchhle.android;
++
++import android.app.Activity;
++import android.content.Intent;
++import android.net.Uri;
++import android.os.Bundle;
++import android.util.Log;
++import android.view.Gravity;
++import android.widget.TextView;
++import android.widget.Toast;
++
++import java.io.File;
++import java.io.FileOutputStream;
++import java.io.IOException;
++import java.io.InputStream;
++import java.io.OutputStream;
++import java.util.Enumeration;
++import java.util.zip.ZipEntry;
++import java.util.zip.ZipFile;
++
++/** Asks for the IPA on first launch, then starts the game. */
++public class PickerActivity extends Activity {
++    @Override
++    protected void onCreate(Bundle state) {
++        super.onCreate(state);
++        if (new File(getExternalFilesDir(null), "pes2010.ipa").isFile() || hasBundledGame()) {
++            play();
++        } else if (state == null) {
++            pick();
++        }
++    }
++
++    private boolean hasBundledGame() {
++        try (InputStream in = getAssets().open("pes2010.ipa")) {
++            return true;
++        } catch (IOException e) {
++            return false;
++        }
++    }
++
++    private void play() {
++        startActivity(new Intent(this, MainActivity.class));
++        finish();
++    }
++
++    private void pick() {
++        Toast.makeText(this, "Elige tu IPA de PES 2010", Toast.LENGTH_LONG).show();
++        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
++        intent.addCategory(Intent.CATEGORY_OPENABLE);
++        intent.setType("*/*");
++        startActivityForResult(intent, 1);
++    }
++
++    @Override
++    protected void onActivityResult(int request, int result, Intent data) {
++        if (result != RESULT_OK || data == null || data.getData() == null) {
++            finish();
++            return;
++        }
++        TextView text = new TextView(this);
++        text.setText("Copiando el juego...");
++        text.setGravity(Gravity.CENTER);
++        setContentView(text);
++        final Uri uri = data.getData();
++        new Thread(() -> {
++            boolean ok = copy(uri);
++            runOnUiThread(() -> {
++                if (ok) {
++                    play();
++                } else {
++                    Toast.makeText(this, "Ese archivo no es un IPA válido o no hay espacio",
++                            Toast.LENGTH_LONG).show();
++                    pick();
++                }
++            });
++        }).start();
++    }
++
++    private boolean copy(Uri uri) {
++        File dir = getExternalFilesDir(null);
++        File tmp = new File(dir, "pes2010.ipa.tmp");
++        try {
++            try (InputStream in = getContentResolver().openInputStream(uri);
++                 OutputStream out = new FileOutputStream(tmp)) {
++                byte[] buffer = new byte[1 << 16];
++                int n;
++                while ((n = in.read(buffer)) > 0) out.write(buffer, 0, n);
++            }
++            if (isIpa(tmp) && tmp.renameTo(new File(dir, "pes2010.ipa"))) return true;
++        } catch (IOException | RuntimeException e) {
++            Log.w("touchHLE", "Couldn't copy the picked game", e);
++        }
++        tmp.delete();
++        return false;
++    }
++
++    private static boolean isIpa(File file) throws IOException {
++        try (ZipFile zip = new ZipFile(file)) {
++            Enumeration<? extends ZipEntry> entries = zip.entries();
++            while (entries.hasMoreElements()) {
++                if (entries.nextElement().getName().startsWith("Payload/")) return true;
++            }
++            return false;
++        }
++    }
++}
 diff --git a/src/cpu/dynarmic_wrapper/build.rs b/src/cpu/dynarmic_wrapper/build.rs
 index 9c6a48f..7875504 100644
 --- a/src/cpu/dynarmic_wrapper/build.rs
