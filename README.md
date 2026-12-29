@@ -51,3 +51,4 @@ Con la ruta del IPA, el juego queda dentro del APK; sin ella, la app lo pide al 
 ## Créditos y licencia
 
 [HyperHLE-Reborn](https://github.com/KlugKlugTG/HyperHLE-Reborn), fork de [HyperHLE](https://github.com/HyperHLE/HyperHLE), basado en [touchHLE](https://github.com/touchHLE/touchHLE). El parche se distribuye bajo MPL-2.0 (ver `LICENSE`); las dependencias conservan sus licencias. PES 2010 es propiedad de Konami.
+Si vas a distribuir el codigo o apk, Por favor dame créditos.
